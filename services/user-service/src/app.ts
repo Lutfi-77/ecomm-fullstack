@@ -23,7 +23,7 @@ app.get('/health', (req: Request, res: Response) => {
 });
 
 app.use('/seller', sellerRoutes);
-app.use('/user', userRoutes);
+app.use('/', userRoutes);
 app.use('/store', storeRoutes);
 app.use('/address', addressRoutes);
 

@@ -32,7 +32,7 @@ const generalLimiter = rateLimit({
 
 app.use(generalLimiter);
 
-app.get('/health', (req: Request, res: Response) => {
+app.get('/api/v1/health', (req: Request, res: Response) => {
   res.status(200).json({
     status: 'success',
     message: 'API Gateway is healthy and running 🚀',

@@ -2,6 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { FcGoogle } from 'react-icons/fc';
 import { Link } from 'react-router';
+import { userAuthService } from './services/userAuthService';
+import { toast } from 'react-toastify';
+import { handleApiError } from '~/lib/api/errorHandler';
 
 interface FormRegister {
   fullName: string;
@@ -21,15 +24,11 @@ export default function RegisterUser() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [fieldError, setFieldError] = useState<Record<string, string>>({});
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
-
-    if (form.password.length < 8) {
-      setError('Kata sandi minimal harus 8 karakter.');
-      return;
-    }
 
     if (form.password !== form.confirmPassword) {
       setError('Konfirmasi kata sandi tidak cocok.');
@@ -38,10 +37,16 @@ export default function RegisterUser() {
 
     setIsLoading(true);
 
-    // Simulasi proses registrasi
-    setTimeout(() => {
+    try {
+      const data = await userAuthService.register(form);
       setIsLoading(false);
-    }, 1500);
+      toast.success(data.message);
+    } catch (err: any) {
+      setIsLoading(false);
+      const apiError = handleApiError(err);
+      setFieldError(apiError.fieldErrors);
+      toast.error(err.message);
+    }
   };
 
   const handleChangeForm = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -52,10 +57,6 @@ export default function RegisterUser() {
 
     if (error) setError('');
   };
-
-  useEffect(() => {
-    console.log(form);
-  }, [form]);
 
   return (
     <div className="min-h-screen bg-canvas text-main flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-10 transition-colors duration-200">
@@ -85,13 +86,6 @@ export default function RegisterUser() {
             </p>
           </div>
 
-          {/* Alert Error jika ada validasi yang gagal */}
-          {error && (
-            <div className="mb-5 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs font-medium">
-              {error}
-            </div>
-          )}
-
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
@@ -101,6 +95,11 @@ export default function RegisterUser() {
               >
                 Nama Lengkap
               </label>
+              {fieldError.fullName && (
+                <p className="text-xs text-red-500 mt-1.5 font-medium">
+                  {fieldError.fullName}
+                </p>
+              )}
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-(--text-muted)">
                   <User className="w-4.5 h-4.5" />
@@ -149,8 +148,13 @@ export default function RegisterUser() {
                 htmlFor="password"
                 className="block text-sm font-medium text-main mb-1.5"
               >
-                Kata Sandi
+                Password
               </label>
+              {fieldError.password && (
+                <p className="text-xs text-red-500 mt-1.5 font-medium">
+                  {fieldError.password}
+                </p>
+              )}
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-(--text-muted)">
                   <Lock className="w-4.5 h-4.5" />
@@ -190,7 +194,7 @@ export default function RegisterUser() {
                 htmlFor="confirmPassword"
                 className="block text-sm font-medium text-main mb-1.5"
               >
-                Konfirmasi Kata Sandi
+                Confirm Password
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-(--text-muted)">
@@ -261,7 +265,9 @@ export default function RegisterUser() {
             </button>
           </form>
 
-          <div className="relative my-6">
+          {/* LOGIN WITH GOOGLE */}
+
+          {/* <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-(--border-color)" />
             </div>
@@ -286,7 +292,7 @@ export default function RegisterUser() {
             >
               Masuk sekarang
             </Link>
-          </p>
+          </p> */}
         </div>
       </div>
     </div>
