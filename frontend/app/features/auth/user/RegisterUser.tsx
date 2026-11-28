@@ -1,25 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { FcGoogle } from 'react-icons/fc';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { userAuthService } from './services/userAuthService';
 import { toast } from 'react-toastify';
 import { handleApiError } from '~/lib/api/errorHandler';
-
-interface FormRegister {
-  fullName: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
-}
+import type { RegisterPayload } from './types/auth.types';
 
 export default function RegisterUser() {
-  const [form, setForm] = useState<FormRegister>({
+  const [form, setForm] = useState<RegisterPayload>({
     fullName: '',
     email: '',
     password: '',
     confirmPassword: '',
   });
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -41,11 +36,15 @@ export default function RegisterUser() {
       const data = await userAuthService.register(form);
       setIsLoading(false);
       toast.success(data.message);
+
+      setTimeout(() => {
+        navigate('/login');
+      }, 1500);
     } catch (err: any) {
       setIsLoading(false);
       const apiError = handleApiError(err);
       setFieldError(apiError.fieldErrors);
-      toast.error(err.message);
+      toast.error(apiError.message);
     }
   };
 
@@ -62,7 +61,7 @@ export default function RegisterUser() {
     <div className="min-h-screen bg-canvas text-main flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-10 transition-colors duration-200">
       {/* Container Form */}
       <div className="w-full max-w-md">
-        {/* Tombol Kembali ke Beranda */}
+        {/* Back Button */}
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-sm text-(--text-muted) hover:text-primary transition-colors mb-6 group font-medium"

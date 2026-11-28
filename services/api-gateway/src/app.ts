@@ -16,7 +16,7 @@ app.use(morgan('dev'));
 
 // Konfigurasi Rate Limiter
 const generalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // Periode 15 menit
+  windowMs: 15 * 60 * 1000, // 15 menit
   max: 100, // Maksimal 100 request per IP dalam 15 menit
   standardHeaders: true,
   legacyHeaders: false,

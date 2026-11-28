@@ -1,30 +1,59 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { FcGoogle } from 'react-icons/fc';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
+import type { LoginPayload } from './types/auth.types';
+import { userAuthService } from './services/userAuthService';
+import { toast } from 'react-toastify';
+import { handleApiError } from '~/lib/api/errorHandler';
 
 export default function LoginUser() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [form, setForm] = useState<LoginPayload>({
+    email: '',
+    password: '',
+  });
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [fieldError, setFieldError] = useState<Record<string, string>>({});
+  const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setError('');
+
     setIsLoading(true);
 
-    // Simulasi proses login
-    setTimeout(() => {
+    try {
+      const data = await userAuthService.login(form);
       setIsLoading(false);
-    }, 1500);
+      toast.success(data.message);
+
+      setTimeout(() => {
+        navigate('/login');
+      }, 1500);
+    } catch (err: any) {
+      setIsLoading(false);
+      const apiError = handleApiError(err);
+      setFieldError(apiError.fieldErrors);
+      toast.error(apiError.message);
+    }
+  };
+
+  const handleChangeForm = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setForm((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
+
+    if (error) setError('');
   };
 
   return (
     <div className="min-h-screen bg-canvas text-main flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-10 transition-colors duration-200">
       {/* Container Form */}
       <div className="w-full max-w-md">
-        {/* Tombol Kembali ke Beranda */}
+        {/* Button back to home */}
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-sm text-(--text-muted) hover:text-primary transition-colors mb-6 group font-medium"
@@ -66,9 +95,10 @@ export default function LoginUser() {
                   id="email"
                   type="email"
                   required
+                  name="email"
                   autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  defaultValue={form.email}
+                  onChange={handleChangeForm}
                   placeholder="nama@email.com"
                   className="w-full bg-canvas text-main placeholder:text-(--text-muted)/60 pl-10 pr-4 py-2.5 rounded-xl border border-(--border-color) focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all text-sm"
                 />
@@ -99,9 +129,10 @@ export default function LoginUser() {
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   required
+                  name="password"
                   autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  value={form.password}
+                  onChange={handleChangeForm}
                   placeholder="••••••••"
                   className="w-full bg-canvas text-main placeholder:text-(--text-muted)/60 pl-10 pr-11 py-2.5 rounded-xl border border-(--border-color) focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all text-sm"
                 />
@@ -129,8 +160,8 @@ export default function LoginUser() {
               <label className="flex items-center gap-2.5 cursor-pointer select-none">
                 <input
                   type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
+                  // checked={rememberMe}
+                  // onChange={(e) => setRememberMe(e.target.checked)}
                   className="w-4 h-4 rounded border-(--border-color) text-primary focus:ring-primary/30 accent-primary cursor-pointer"
                 />
                 <span className="text-sm text-(--text-muted)">Ingat saya</span>
