@@ -1,9 +1,45 @@
-import React, { useEffect, useState } from 'react';
-import { BsCart4 } from 'react-icons/bs';
+import { useEffect, useState } from 'react';
+import { BsCart4, BsPersonCircle } from 'react-icons/bs';
 import { NavLink } from 'react-router';
+import { userAuthService } from '~/features/auth/user/services/userAuthService';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from './ui/dropdown-menu';
+import { Button } from './ui/button';
+
+function ProfileButton(props: React.ComponentProps<'button'>) {
+  return (
+    <Button
+      {...props}
+      className="px-3 py-2 rounded-lg bg-transparent hover:bg-primary hover:text-white"
+    >
+      <BsPersonCircle className="w-6 h-6" />
+    </Button>
+  );
+}
+
+function DropDownButton() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<ProfileButton />} />
+      <DropdownMenuContent className="w-40" align="end">
+        <DropdownMenuItem>
+          <NavLink to="/profile">Profile</NavLink>
+        </DropdownMenuItem>
+        <DropdownMenuItem>
+          <NavLink to="/profile">Logout</NavLink>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
 
   const handleScroll = () => {
     if (window.scrollY > 90) {
@@ -14,7 +50,11 @@ function Navbar() {
   };
 
   useEffect(() => {
+    const savedToken = userAuthService.getToken();
+    setToken(savedToken);
     window.addEventListener('scroll', handleScroll);
+
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
@@ -36,12 +76,16 @@ function Navbar() {
           <button className="border-r border-gray-400 pr-2">
             <BsCart4 />
           </button>
-          <NavLink
-            to="/login"
-            className="px-3 py-2 rounded-lg hover:bg-primary hover:text-muted"
-          >
-            Sign In
-          </NavLink>
+          {token !== null ? (
+            <DropDownButton />
+          ) : (
+            <NavLink
+              to="/login"
+              className="px-3 py-2 rounded-lg hover:bg-primary hover:text-white"
+            >
+              Sign In
+            </NavLink>
+          )}
         </div>
       </div>
     </nav>

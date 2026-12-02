@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ArrowLeft, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { FcGoogle } from 'react-icons/fc';
 import { Link, useNavigate } from 'react-router';
@@ -30,9 +30,9 @@ export default function LoginUser() {
       toast.success(data.message);
 
       setTimeout(() => {
-        navigate('/login');
+        navigate('/');
       }, 1500);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setIsLoading(false);
       const apiError = handleApiError(err);
       setFieldError(apiError.fieldErrors);
@@ -87,6 +87,11 @@ export default function LoginUser() {
               >
                 Alamat Email
               </label>
+              {fieldError.email && (
+                <p className="text-xs text-red-500 mt-1.5 font-medium">
+                  {fieldError.email}
+                </p>
+              )}
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-(--text-muted)">
                   <Mail className="w-4.5 h-4.5" />
@@ -97,7 +102,7 @@ export default function LoginUser() {
                   required
                   name="email"
                   autoComplete="email"
-                  defaultValue={form.email}
+                  value={form.email}
                   onChange={handleChangeForm}
                   placeholder="nama@email.com"
                   className="w-full bg-canvas text-main placeholder:text-(--text-muted)/60 pl-10 pr-4 py-2.5 rounded-xl border border-(--border-color) focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all text-sm"
@@ -112,7 +117,7 @@ export default function LoginUser() {
                   htmlFor="password"
                   className="block text-sm font-medium text-main"
                 >
-                  Kata Sandi
+                  Password
                 </label>
                 <Link
                   to="/forgot-password"
@@ -121,6 +126,11 @@ export default function LoginUser() {
                   Lupa kata sandi?
                 </Link>
               </div>
+              {fieldError.password && (
+                <p className="text-xs block text-red-500 mt-1.5 font-medium">
+                  {fieldError.password}
+                </p>
+              )}
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-(--text-muted)">
                   <Lock className="w-4.5 h-4.5" />
